@@ -11,7 +11,7 @@ inputs:
     required: false
     default: 'false'
   ios:
-    description: Also install CocoaPods.
+    description: Also install CocoaPods from the repo Gemfile as a ./bin binstub.
     required: false
     default: 'false'
 
@@ -67,7 +67,13 @@ runs:
         NDK: ${{ steps.sdk.outputs.ndk }}
       run: echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK" >> "$GITHUB_ENV"
 
+    # The image's own gems pair activesupport 7 with json 3, which breaks
+    # `pod install` here, so CocoaPods comes from the Gemfile as ./bin/pod.
     - name: Install CocoaPods
       if: inputs.ios == 'true'
       shell: bash
-      run: gem install cocoapods --no-document
+      run: |
+        bundle config set --local path "$HOME/.cache/react-native-go-bundle"
+        bundle install
+        bundle binstubs cocoapods --force
+        echo "$GITHUB_WORKSPACE/bin" >> "$GITHUB_PATH"
