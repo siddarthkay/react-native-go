@@ -10,6 +10,10 @@
 
 A React Native application demonstrating communication with a local Go HTTP server using JSI and JSON-RPC 2.0.
 
+<p align="center">
+  <a href="https://bladerunner.sh"><img src=".github/bladerunner-banner.jpg" alt="react-native-go iOS builds run on BladeRunner, drop-in macOS and Linux runners for GitHub Actions" width="720"/></a>
+</p>
+
 ## Overview
 
 This project showcases how to build a fast mobile application where:
