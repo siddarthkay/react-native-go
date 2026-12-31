@@ -6,27 +6,45 @@ on:
     paths:
       - 'flake.nix'
       - 'flake.lock'
+      - '.github/workflows/nix.yml'
   pull_request:
     branches: [master]
     paths:
       - 'flake.nix'
       - 'flake.lock'
+      - '.github/workflows/nix.yml'
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
 
 jobs:
   nix-build-android:
     name: Nix Android Build
-    runs-on: [self-hosted, Linux, X64]
+    runs-on: bladerunner-linux
+    timeout-minutes: 90
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
 
       - name: Build Android inside Nix shell
         run: nix develop --command bash -c 'make setup && make android'
 
       - name: Upload Release APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nix-app-release-android
           path: mobile-app/android/app/build/outputs/apk/release/app-release.apk
@@ -34,11 +52,20 @@ jobs:
 
   nix-build-ios:
     name: Nix iOS Build
-    runs-on: bladerunner-macos 
+    runs-on: bladerunner-macos
+    timeout-minutes: 90
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
 
       - name: Build Go backend for iOS
         run: nix develop --command bash -c 'make -C backend ios'
@@ -47,7 +74,7 @@ jobs:
         run: nix develop --command bash -c 'make -C mobile-app ios'
 
       - name: Upload Simulator Build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nix-app-release-ios
           path: mobile-app/ios/build/Build/Products/Release-iphonesimulator/*.app

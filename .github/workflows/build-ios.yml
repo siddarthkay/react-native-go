@@ -7,31 +7,43 @@ on:
     branches: [master]
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
 jobs:
   build-ios:
     name: Build iOS App
     runs-on: bladerunner-macos
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/toolchain
+        with:
+          ios: 'true'
 
       - name: Build Go backend for iOS
-        run: nix develop --command bash -c 'make -C backend setup && make -C backend test && make -C backend vet && make -C backend ios'
-
-      - name: Clean iOS build cache
-        run: rm -rf mobile-app/ios/build mobile-app/ios/Pods
+        run: make -C backend setup && make -C backend test && make -C backend vet && make -C backend ios
 
       - name: Build iOS Simulator App
-        run: nix develop --command bash -c 'make -C mobile-app ios'
+        run: make -C mobile-app ios
 
       - name: Prepare iOS app for upload
         working-directory: mobile-app/ios/build/Build/Products/Release-iphonesimulator
         run: cp -r mobileapp.app rn-golang-ios.app
 
       - name: Upload Simulator Build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: rn-golang-ios.app
           path: mobile-app/ios/build/Build/Products/Release-iphonesimulator/rn-golang-ios.app
+          if-no-files-found: error
           retention-days: 60

@@ -7,24 +7,39 @@ on:
     branches: [master]
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
 jobs:
   build-android:
     name: Build Android APK
-    runs-on: [self-hosted, Linux, X64]
+    runs-on: bladerunner-linux
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/toolchain
+        with:
+          android: 'true'
 
       - name: Build Go backend for Android
-        run: nix develop --command bash -c 'make -C backend setup && make -C backend test && make -C backend vet && make -C backend android'
+        run: make -C backend setup && make -C backend test && make -C backend vet && make -C backend android
 
       - name: Build Android APK
-        run: nix develop --command bash -c 'make -C mobile-app android'
+        run: make -C mobile-app android
 
       - name: Upload Release APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: app-release
           path: mobile-app/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
           retention-days: 7

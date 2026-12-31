@@ -1,0 +1,73 @@
+name: toolchain
+description: >-
+  Go, Node and yarn for every job, plus the Android SDK or CocoaPods on
+  request. A BladeRunner job starts in a fresh VM without Nix, so this
+  installs what flake.nix provides in a dev shell. Keep the versions in step
+  with it.
+
+inputs:
+  android:
+    description: Also set up the JDK, the Android SDK and the NDK.
+    required: false
+    default: 'false'
+  ios:
+    description: Also install CocoaPods.
+    required: false
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version-file: backend/go.mod
+        cache: false
+
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 22
+        check-latest: true
+        package-manager-cache: false
+
+    - name: Enable corepack (yarn version from package.json#packageManager)
+      shell: bash
+      run: corepack enable
+
+    - if: inputs.android == 'true'
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: 17
+
+    # The versions React Native 0.86 builds against.
+    - name: Android SDK versions
+      id: sdk
+      if: inputs.android == 'true'
+      shell: bash
+      run: |
+        {
+          echo "platform=android-36"
+          echo "build_tools=36.0.0"
+          echo "ndk=27.1.12297006"
+        } >> "$GITHUB_OUTPUT"
+
+    - if: inputs.android == 'true'
+      uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      with:
+        packages: >-
+          platform-tools
+          platforms;${{ steps.sdk.outputs.platform }}
+          build-tools;${{ steps.sdk.outputs.build_tools }}
+          ndk;${{ steps.sdk.outputs.ndk }}
+
+    - name: Point gomobile at the NDK
+      if: inputs.android == 'true'
+      shell: bash
+      env:
+        NDK: ${{ steps.sdk.outputs.ndk }}
+      run: echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK" >> "$GITHUB_ENV"
+
+    - name: Install CocoaPods
+      if: inputs.ios == 'true'
+      shell: bash
+      run: gem install cocoapods --no-document

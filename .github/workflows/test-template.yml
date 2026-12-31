@@ -7,17 +7,31 @@ on:
     branches: [master]
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
 jobs:
   test-template-ios:
     name: Template → iOS Build
-    runs-on: bladerunner-macos 
+    runs-on: bladerunner-macos
+    timeout-minutes: 60
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/toolchain
+        with:
+          ios: 'true'
 
       - name: Generate project from template
-        run: nix develop --command bash -c 'bash cli/build-template.sh && node cli/bin.js test-app --bundleId com.ci.testapp --goModule ci.test/test-app'
+        run: bash cli/build-template.sh && node cli/bin.js test-app --bundleId com.ci.testapp --goModule ci.test/test-app
 
       - name: Verify no leftover identifiers
         run: |
@@ -37,21 +51,28 @@ jobs:
           echo "All identifiers replaced correctly"
 
       - name: Build Go backend and iOS app
-        run: nix develop --command bash -c 'make -C test-app/backend setup && make -C test-app/backend ios && make -C test-app/mobile-app ios'
+        run: make -C test-app/backend setup && make -C test-app/backend ios && make -C test-app/mobile-app ios
         env:
           YARN_ENABLE_HARDENED_MODE: 0
           YARN_ENABLE_IMMUTABLE_INSTALLS: false
 
   test-template-android:
     name: Template → Android Build
-    runs-on: [self-hosted, Linux, X64]
+    runs-on: bladerunner-linux
+    timeout-minutes: 60
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/toolchain
+        with:
+          android: 'true'
 
       - name: Generate project from template
-        run: nix develop --command bash -c 'bash cli/build-template.sh && node cli/bin.js test-app --bundleId com.ci.testapp --goModule ci.test/test-app'
+        run: bash cli/build-template.sh && node cli/bin.js test-app --bundleId com.ci.testapp --goModule ci.test/test-app
 
       - name: Verify no leftover identifiers
         run: |
@@ -71,7 +92,7 @@ jobs:
           echo "All identifiers replaced correctly"
 
       - name: Build Go backend and Android app
-        run: nix develop --command bash -c 'make -C test-app/backend setup && make -C test-app/backend android && make -C test-app/mobile-app android'
+        run: make -C test-app/backend setup && make -C test-app/backend android && make -C test-app/mobile-app android
         env:
           YARN_ENABLE_HARDENED_MODE: 0
           YARN_ENABLE_IMMUTABLE_INSTALLS: false
