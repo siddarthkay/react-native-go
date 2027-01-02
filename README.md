@@ -1,7 +1,8 @@
 # React Native + Go Backend
 
 <p align="center">
-  <img src="banner-v2.png" alt="React Native + Go Backend" />
+  <img src=".github/hero-banner.jpg" alt="React Native + Go: a Go backend inside your React Native app, over JSI and JSON-RPC 2.0" width="100%" align="top"/>
+  <a href="https://bladerunner.sh"><img src=".github/bladerunner-banner.jpg" alt="react-native-go iOS builds run on BladeRunner, drop-in macOS and Linux runners for GitHub Actions" width="100%" align="top"/></a>
 </p>
 
 <p align="center">
@@ -9,10 +10,6 @@
 </p>
 
 A React Native application demonstrating communication with a local Go HTTP server using JSI and JSON-RPC 2.0.
-
-<p align="center">
-  <a href="https://bladerunner.sh"><img src=".github/bladerunner-banner.jpg" alt="react-native-go iOS builds run on BladeRunner, drop-in macOS and Linux runners for GitHub Actions" width="720"/></a>
-</p>
 
 ## Overview
 

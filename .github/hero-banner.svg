@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400">
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#020812"/>
+      <stop offset="100%" stop-color="#07121f"/>
+    </linearGradient>
+    <radialGradient id="charge" gradientUnits="userSpaceOnUse" cx="190" cy="215" r="460">
+      <stop offset="0%" stop-color="#17ecff" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#17ecff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fadeOut" gradientUnits="userSpaceOnUse" cx="190" cy="205" r="240" gradientTransform="translate(190 205) scale(0.92 1) translate(-190 -205)">
+      <stop offset="58%" stop-color="#fff"/>
+      <stop offset="100%" stop-color="#000"/>
+    </radialGradient>
+    <mask id="emerge" maskUnits="userSpaceOnUse" x="-50" y="-40" width="480" height="480">
+      <rect x="-50" y="-40" width="480" height="480" fill="url(#fadeOut)"/>
+    </mask>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#9fd8ff" stroke-opacity="0.045"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="400" fill="url(#night)"/>
+  <rect width="1280" height="400" fill="url(#charge)"/>
+  <rect width="1280" height="400" fill="url(#grid)"/>
+
+  <image href="../mobile-app/assets/icon.png" x="-45" y="-35" width="470" height="470" mask="url(#emerge)"/>
+
+  <g fill="none" stroke="#9fd8ff" stroke-opacity="0.32">
+    <path d="M 1250 16 h 14 v 14"/>
+    <path d="M 1264 370 v 14 h -14"/>
+  </g>
+  <text transform="translate(1243 200) rotate(90)" text-anchor="middle" font-family="'Geist Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="10.5" letter-spacing="3.4" fill="#6f859b">EXPO · NEW ARCHITECTURE · GOMOBILE</text>
+
+  <g font-family="'Geist Mono', 'JetBrains Mono', ui-monospace, monospace">
+    <text x="436" y="78" font-size="12.5" letter-spacing="2.4" fill="#9db2c7">A GO BACKEND INSIDE YOUR REACT NATIVE APP</text>
+    <text x="736" y="297" font-size="20" letter-spacing="0.5" fill="#b4c4d4">JSI <tspan fill="#17ecff">⇄</tspan> JSON-RPC 2.0</text>
+    <text x="436" y="356" font-size="15.5" fill="#e9eef3"><tspan fill="#17ecff">$</tspan> npx create-react-native-go my-app</text>
+  </g>
+
+  <g font-family="'Big Shoulders Display', 'Arial Narrow', sans-serif" font-weight="900" font-size="128" letter-spacing="1">
+    <text x="431" y="191" fill="#f2efe8">REACT NATIVE</text>
+    <text x="431" y="299" fill="#17ecff">+ GO</text>
+  </g>
+</svg>
